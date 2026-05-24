@@ -1,0 +1,79 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ title }} — SmartHire{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ title }}</div>
+    <div class="page-sub">Fill in the details below</div>
+  </div>
+  <a href="{% url 'application_list' %}" class="btn-ghost">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+</div>
+
+<div style="max-width:720px;">
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;">
+
+        <div>
+          <div class="field-label"><i class="bi bi-building"></i> Company</div>
+          {{ form.company }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-person-badge"></i> Role</div>
+          {{ form.role }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-geo-alt"></i> Location</div>
+          {{ form.location }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-laptop"></i> Work Mode</div>
+          {{ form.work_mode }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-flag"></i> Status</div>
+          {{ form.status }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-currency-dollar"></i> Salary Range</div>
+          {{ form.salary_range }}
+        </div>
+        <div style="grid-column:span 2;">
+          <div class="field-label"><i class="bi bi-link-45deg"></i> Job URL</div>
+          {{ form.job_url }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-calendar-check"></i> Follow-up Date</div>
+          {{ form.follow_up_date }}
+        </div>
+        <div style="grid-column:span 2;">
+          <div class="field-label"><i class="bi bi-journal-text"></i> Notes</div>
+          {{ form.notes }}
+        </div>
+
+      </div>
+
+      {% if form.errors %}
+      <div class="alert alert-error" style="margin-top:1rem;">
+        <i class="bi bi-exclamation-circle"></i>
+        Please fix the errors above.
+      </div>
+      {% endif %}
+
+      <div style="display:flex;gap:.75rem;margin-top:1.5rem;">
+        <button type="submit" class="btn-primary">
+          <i class="bi bi-check-lg"></i> Save Application
+        </button>
+        <a href="{% url 'application_list' %}" class="btn-ghost">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

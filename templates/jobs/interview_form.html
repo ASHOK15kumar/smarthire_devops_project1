@@ -1,0 +1,48 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Add Interview — SmartHire{% endblock %}
+{% block content %}
+
+<div style="max-width:560px;">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Add Interview Round</div>
+      <div class="page-sub">{{ app.role }} @ {{ app.company }}</div>
+    </div>
+    <a href="{% url 'application_detail' app.pk %}" class="btn-ghost">
+      <i class="bi bi-arrow-left"></i> Back
+    </a>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:flex;flex-direction:column;gap:1.1rem;">
+        <div>
+          <div class="field-label"><i class="bi bi-layers"></i> Round Type</div>
+          {{ form.round_type }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-calendar-event"></i> Scheduled At</div>
+          {{ form.scheduled_at }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-journal-text"></i> Notes</div>
+          {{ form.notes }}
+        </div>
+        <div>
+          <div class="field-label"><i class="bi bi-flag"></i> Outcome</div>
+          {{ form.outcome }}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:1.5rem;">
+        <button type="submit" class="btn-primary">
+          <i class="bi bi-check-lg"></i> Save Round
+        </button>
+        <a href="{% url 'application_detail' app.pk %}" class="btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

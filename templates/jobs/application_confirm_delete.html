@@ -1,0 +1,30 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Delete — SmartHire{% endblock %}
+{% block content %}
+
+<div style="max-width:480px;margin:4rem auto;">
+  <div class="card" style="text-align:center;">
+    <div style="width:56px;height:56px;background:#7f1d1d22;border:1px solid #ef444433;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;">
+      <i class="bi bi-trash" style="color:#f87171;font-size:1.3rem;"></i>
+    </div>
+    <div style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:.5rem;">Delete Application?</div>
+    <div style="color:var(--muted);font-size:.875rem;margin-bottom:.25rem;">
+      You're about to delete
+    </div>
+    <div style="color:var(--text);font-weight:600;margin-bottom:1.5rem;">
+      {{ app.role }} @ {{ app.company }}
+    </div>
+    <div style="color:var(--muted);font-size:.8rem;margin-bottom:2rem;">
+      This action cannot be undone.
+    </div>
+    <form method="post" style="display:flex;gap:.75rem;justify-content:center;">
+      {% csrf_token %}
+      <button type="submit" class="btn-danger" style="padding:.6rem 1.4rem;">
+        <i class="bi bi-trash"></i> Yes, Delete
+      </button>
+      <a href="{% url 'application_list' %}" class="btn-ghost">Cancel</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

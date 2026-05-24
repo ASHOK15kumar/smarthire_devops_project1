@@ -1,0 +1,98 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Applications — SmartHire{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Applications</div>
+    <div class="page-sub">{{ applications|length }} total application{{ applications|length|pluralize }}</div>
+  </div>
+  <a href="{% url 'application_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> Add New
+  </a>
+</div>
+
+<!-- Search + Filter Bar -->
+<div style="display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+  <form method="get" style="display:flex;gap:.75rem;flex:1;flex-wrap:wrap;">
+    <div style="position:relative;flex:1;min-width:200px;">
+      <i class="bi bi-search" style="position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;"></i>
+      <input type="text" name="q" value="{{ search|default:'' }}" placeholder="Search company or role..."
+             style="padding-left:2.2rem !important;"/>
+    </div>
+    <select name="status" style="width:160px !important;">
+      <option value="">All Status</option>
+      {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">
+      <i class="bi bi-funnel"></i> Filter
+    </button>
+    {% if search or status_filter %}
+    <a href="{% url 'application_list' %}" class="btn-ghost">
+      <i class="bi bi-x"></i> Clear
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card" style="padding:0;overflow:hidden;">
+  {% if applications %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th style="padding-left:1.5rem;">Company</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Mode</th>
+        <th>Location</th>
+        <th>Applied</th>
+        <th style="padding-right:1.5rem;"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td style="padding-left:1.5rem;">
+          <div style="font-weight:700;color:var(--text);">{{ app.company }}</div>
+          {% if app.salary_range %}
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px;">{{ app.salary_range }}</div>
+          {% endif %}
+        </td>
+        <td style="color:var(--muted);">{{ app.role }}</td>
+        <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+        <td style="color:var(--muted);font-size:.78rem;">{{ app.get_work_mode_display }}</td>
+        <td style="color:var(--muted);font-size:.78rem;">{{ app.location|default:"—" }}</td>
+        <td style="color:var(--muted);font-size:.78rem;">{{ app.applied_date }}</td>
+        <td style="padding-right:1.5rem;">
+          <div style="display:flex;gap:.4rem;justify-content:flex-end;">
+            <a href="{% url 'application_detail' app.pk %}" class="btn-ghost" style="padding:.3rem .65rem;font-size:.75rem;">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="{% url 'application_edit' app.pk %}" class="btn-ghost" style="padding:.3rem .65rem;font-size:.75rem;">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'application_delete' app.pk %}" class="btn-danger" style="padding:.3rem .65rem;font-size:.75rem;">
+              <i class="bi bi-trash"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty" style="padding:4rem 1rem;">
+    <i class="bi bi-briefcase"></i>
+    {% if search or status_filter %}
+      No results found. <a href="{% url 'application_list' %}">Clear filters</a>
+    {% else %}
+      No applications yet. <a href="{% url 'application_create' %}">Add your first one →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

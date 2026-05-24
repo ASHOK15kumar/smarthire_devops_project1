@@ -1,0 +1,118 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Dashboard — SmartHire{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub">Hey {{ user.username }}, here's your job hunt at a glance</div>
+  </div>
+  <a href="{% url 'application_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> Add Application
+  </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="stat-grid">
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#4f8ef712;">
+      <i class="bi bi-briefcase" style="color:#4f8ef7;"></i>
+    </div>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-label">Total Applied</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#60a5fa12;">
+      <i class="bi bi-send" style="color:#60a5fa;"></i>
+    </div>
+    <div class="stat-value">{{ stats.applied }}</div>
+    <div class="stat-label">Applied</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#34d39912;">
+      <i class="bi bi-chat-dots" style="color:#34d399;"></i>
+    </div>
+    <div class="stat-value">{{ stats.interview }}</div>
+    <div class="stat-label">Interviews</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#4ade8012;">
+      <i class="bi bi-trophy" style="color:#4ade80;"></i>
+    </div>
+    <div class="stat-value">{{ stats.offer }}</div>
+    <div class="stat-label">Offers</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#f8717112;">
+      <i class="bi bi-x-circle" style="color:#f87171;"></i>
+    </div>
+    <div class="stat-value">{{ stats.rejected }}</div>
+    <div class="stat-label">Rejected</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#94a3b812;">
+      <i class="bi bi-question-circle" style="color:#94a3b8;"></i>
+    </div>
+    <div class="stat-value">{{ stats.ghosted }}</div>
+    <div class="stat-label">Ghosted</div>
+  </div>
+
+</div>
+
+<!-- Recent Applications -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+    <div>
+      <div style="font-size:1rem;font-weight:700;color:var(--text);">Recent Applications</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">Your last 5 entries</div>
+    </div>
+    <a href="{% url 'application_list' %}" class="btn-ghost" style="font-size:.78rem;">
+      View all <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  {% if recent %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Mode</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in recent %}
+      <tr>
+        <td style="font-weight:600;color:var(--text);">{{ app.company }}</td>
+        <td style="color:var(--muted);">{{ app.role }}</td>
+        <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+        <td style="color:var(--muted);font-size:.78rem;">{{ app.get_work_mode_display }}</td>
+        <td style="color:var(--muted);font-size:.78rem;">{{ app.applied_date }}</td>
+        <td>
+          <a href="{% url 'application_detail' app.pk %}" class="btn-ghost" style="padding:.3rem .7rem;font-size:.75rem;">
+            View <i class="bi bi-arrow-right"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <i class="bi bi-inbox"></i>
+    No applications yet.<br>
+    <a href="{% url 'application_create' %}">Add your first one →</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

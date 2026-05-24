@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SmartHire{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080b14;
+      --surface:  #0b0e1a;
+      --surface2: #0f1320;
+      --surface3: #131826;
+      --border:   #1a2030;
+      --border2:  #1e2d45;
+      --accent:   #4f8ef7;
+      --accent2:  #7c3aed;
+      --text:     #e2e8f0;
+      --muted:    #475569;
+      --muted2:   #2d3a52;
+      --success:  #10b981;
+      --danger:   #ef4444;
+      --warning:  #f59e0b;
+    }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+    /* ── ALL inputs — dark always, no exceptions ── */
+    input, textarea, select {
+      background: var(--surface2) !important;
+      border: 1px solid var(--border2) !important;
+      color: var(--text) !important;
+      border-radius: 8px !important;
+      font-family: inherit !important;
+      font-size: .875rem !important;
+      padding: .6rem .9rem !important;
+      width: 100% !important;
+      outline: none !important;
+      transition: border-color .15s, box-shadow .15s !important;
+      -webkit-appearance: none !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px #4f8ef715 !important;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted2) !important; }
+
+    /* Kill autofill white background — Chrome */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0px 1000px var(--surface2) inset !important;
+      -webkit-text-fill-color: var(--text) !important;
+      caret-color: var(--text) !important;
+      transition: background-color 9999s ease-in-out 0s !important;
+    }
+    select option { background: var(--surface2); color: var(--text); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 230px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 1.4rem 1.25rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -.4px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; font-weight: 900; color: #fff;
+    }
+    .brand-text .s { color: var(--accent); }
+    .brand-text .h { color: var(--accent2); }
+    .brand-text .rest { color: var(--text); }
+
+    .sidebar-nav { padding: .75rem 0; flex: 1; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .6rem 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .855rem;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+      margin: 1px 0;
+    }
+    .nav-link i { font-size: 1rem; width: 18px; text-align: center; }
+    .nav-link:hover { color: var(--text); background: var(--surface2); }
+    .nav-link.active {
+      color: var(--accent);
+      background: #4f8ef70d;
+      border-left-color: var(--accent);
+    }
+    .nav-section {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted2);
+      padding: .9rem 1.25rem .3rem;
+    }
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .avatar {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: .82rem; font-weight: 600; color: var(--text); }
+    .logout-link {
+      font-size: .75rem;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      transition: color .15s;
+    }
+    .logout-link:hover { color: var(--danger); }
+
+    /* ── Main content ── */
+    .main {
+      margin-left: 230px;
+      padding: 2rem 2.25rem;
+      min-height: 100vh;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.75rem;
+    }
+    .page-title { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .page-sub { color: var(--muted); font-size: .82rem; margin-top: 3px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    /* ── Stat cards ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: .85rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      margin-bottom: .75rem;
+    }
+    .stat-value { font-size: 1.7rem; font-weight: 800; line-height: 1; color: var(--text); }
+    .stat-label { font-size: .72rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .4px; }
+
+    /* ── Status badges ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+    .badge-applied   { background: #1e3a6e22; color: #60a5fa; border: 1px solid #1e3a6e55; }
+    .badge-screening { background: #4c1d9522; color: #a78bfa; border: 1px solid #4c1d9555; }
+    .badge-interview { background: #06402422; color: #34d399; border: 1px solid #06402455; }
+    .badge-offer     { background: #14532d22; color: #4ade80; border: 1px solid #14532d55; }
+    .badge-rejected  { background: #7f1d1d22; color: #f87171; border: 1px solid #7f1d1d55; }
+    .badge-ghosted   { background: #1f293722; color: #94a3b8; border: 1px solid #1f293755; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: .55rem 1.2rem;
+      border-radius: 8px;
+      font-size: .855rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity .15s, transform .1s;
+      font-family: inherit;
+    }
+    .btn-primary:hover { opacity: .88; color: #fff; }
+    .btn-primary:active { transform: scale(.98); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+      padding: .5rem 1.1rem;
+      border-radius: 8px;
+      font-size: .835rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: #7f1d1d22;
+      color: var(--danger);
+      border: 1px solid #ef444433;
+      padding: .5rem 1.1rem;
+      border-radius: 8px;
+      font-size: .835rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn-danger:hover { background: #ef444420; color: var(--danger); }
+
+    /* ── Table ── */
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th {
+      padding: .6rem 1rem;
+      font-size: .68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-weight: 600;
+    }
+    .tbl td {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid #ffffff04;
+      font-size: .855rem;
+    }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tr:hover td { background: var(--surface2); }
+
+    /* ── Form label ── */
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      font-weight: 600;
+      margin-bottom: .4rem;
+    }
+    .field-label i { font-size: .8rem; }
+
+    /* ── Alerts ── */
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .7rem 1rem;
+      border-radius: 8px;
+      font-size: .855rem;
+      margin-bottom: 1rem;
+    }
+    .alert-success { background: #06402422; border: 1px solid #10b98133; color: #34d399; }
+    .alert-error   { background: #7f1d1d22; border: 1px solid #ef444433; color: #f87171; }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .empty i { font-size: 2.5rem; display: block; margin-bottom: .75rem; color: var(--muted2); }
+    .empty a { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">SH</div>
+    <div class="brand-text">
+      <span class="s">S</span><span class="h">m</span><span class="rest">artHire</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Menu</div>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+    <a href="{% url 'application_list' %}" class="nav-link {% if 'application_list' == request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-briefcase"></i> Applications
+    </a>
+    <div class="nav-section">Quick</div>
+    <a href="{% url 'application_create' %}" class="nav-link">
+      <i class="bi bi-plus-circle"></i> Add Application
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">{{ user.username|first|upper }}</div>
+      <div>
+        <div class="user-name">{{ user.username }}</div>
+        <a href="{% url 'logout' %}" class="logout-link">
+          <i class="bi bi-box-arrow-left"></i> Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+{% else %}
+<main>
+{% endif %}
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+        <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
