@@ -11,4 +11,5 @@ staticfiles/
 Thumbs.db
 node_modules/
 .idea/
+
 .vscode/
